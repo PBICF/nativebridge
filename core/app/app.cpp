@@ -4,7 +4,10 @@
 
 #include "app/app.h"
 
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <sstream>
 
 #include "webview/webview.h"
 
@@ -19,6 +22,23 @@ namespace nativebridge::app
     // -----------------------------------------------------------------------
     namespace
     {
+#ifndef NATIVEBRIDGE_SOURCE_DIR
+#define NATIVEBRIDGE_SOURCE_DIR "."
+#endif
+
+        const char *platform_name()
+        {
+#if defined(_WIN32)
+            return "Windows";
+#elif defined(__APPLE__)
+            return "macOS";
+#elif defined(__linux__)
+            return "Linux";
+#else
+            return "Unknown";
+#endif
+        }
+
         constexpr char kBridgeInitScript[] = R"js(
             (() => {
                 "use strict";
@@ -69,6 +89,8 @@ namespace nativebridge::app
         try
         {
             webview::webview window(true, nullptr);
+            const std::filesystem::path ui_path =
+                std::filesystem::path(NATIVEBRIDGE_SOURCE_DIR) / "ui" / "dist" / "index.html";
 
             window.set_title("NativeBridge");
             window.set_size(1000, 700, WEBVIEW_HINT_NONE);
@@ -84,10 +106,28 @@ namespace nativebridge::app
             });
 
             // Binding: window.__nb_info() → { "name": "<app name>" }
-            window.bind("__nb_info", [this](const std::string & /*req*/) -> std::string
+            window.bind("__nb_info", [this, ui_path](const std::string & /*req*/) -> std::string
             {
-                return "{\"name\":\"" + name_ + "\"}";
+                return std::string("{") +
+                       "\"name\":\"" + name_ + "\"," +
+                       "\"platform\":\"" + std::string(platform_name()) + "\"," +
+                       "\"uiPath\":\"" + ui_path.string() + "\"," +
+                       "\"uiExists\":" + std::string(std::filesystem::exists(ui_path) ? "true" : "false") +
+                       "}";
             });
+
+            std::ifstream input(ui_path, std::ios::in | std::ios::binary);
+            if (!input)
+            {
+                std::cerr << "[nb] Could not open UI bundle at " << ui_path << '\n';
+                window.set_html("<!doctype html><html><body><h1>NativeBridge</h1><p>Missing ui/dist/index.html</p></body></html>");
+            }
+            else
+            {
+                std::ostringstream html;
+                html << input.rdbuf();
+                window.set_html(html.str());
+            }
 
             window.run();
             return 0;
