@@ -1,4 +1,4 @@
-add_executable(nativebridge WIN32
+add_executable(nativebridge
     main.cpp
 )
 
