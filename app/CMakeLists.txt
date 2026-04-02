@@ -12,7 +12,7 @@ target_link_libraries(nativebridge
         nativebridge_notification
         nativebridge_process
         nativebridge_shortcut
-        nativebridge_stroage
+        nativebridge_storage
         nativebridge_system
         nativebridge_tray
         webview::core_static

@@ -1,5 +1,5 @@
 add_library(nativebridge_notification
-    system.cpp
+    notification.cpp
 )
 
 target_include_directories(nativebridge_notification
