@@ -1,0 +1,37 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.user
+*.suo
+*.vcxproj.user
+.idea/
+.vs/
+.vscode/
+
+# CMake and native build outputs
+/build/
+/out/
+/cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+Makefile
+Testing/
+
+# Frontend dependencies and outputs
+/ui/node_modules/
+/ui/dist/
+/ui/*.tsbuildinfo
+/ui/.vite/
+
+# Optional local UI scratch output
+/ui/build/*
+!/ui/build/.gitkeep
+
+# Logs and temp files
+*.log
+*.tmp
+*.temp
