@@ -26,6 +26,39 @@ namespace nativebridge::app
 #define NATIVEBRIDGE_SOURCE_DIR "."
 #endif
 
+        std::string json_escape(const std::string &value)
+        {
+            std::string escaped;
+            escaped.reserve(value.size() + 8);
+
+            for (const char ch : value)
+            {
+                switch (ch)
+                {
+                case '\\':
+                    escaped += "\\\\";
+                    break;
+                case '"':
+                    escaped += "\\\"";
+                    break;
+                case '\n':
+                    escaped += "\\n";
+                    break;
+                case '\r':
+                    escaped += "\\r";
+                    break;
+                case '\t':
+                    escaped += "\\t";
+                    break;
+                default:
+                    escaped += ch;
+                    break;
+                }
+            }
+
+            return escaped;
+        }
+
         const char *platform_name()
         {
 #if defined(_WIN32)
@@ -109,9 +142,9 @@ namespace nativebridge::app
             window.bind("__nb_info", [this, ui_path](const std::string & /*req*/) -> std::string
             {
                 return std::string("{") +
-                       "\"name\":\"" + name_ + "\"," +
-                       "\"platform\":\"" + std::string(platform_name()) + "\"," +
-                       "\"uiPath\":\"" + ui_path.string() + "\"," +
+                       "\"name\":\"" + json_escape(name_) + "\"," +
+                       "\"platform\":\"" + json_escape(platform_name()) + "\"," +
+                       "\"uiPath\":\"" + json_escape(ui_path.string()) + "\"," +
                        "\"uiExists\":" + std::string(std::filesystem::exists(ui_path) ? "true" : "false") +
                        "}";
             });
